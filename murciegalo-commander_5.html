@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MURCIEGALO · MEMORIA DE ARTE DIGITAL</title>
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;600;700;900&family=Rajdhani:wght@400;500;600&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  /* Deep Space Confed palette */
+  --space-void:    #06060e;
+  --space-deep:    #0c0c1a;
+  --space-panel:   #10101f;
+  --space-surface: #14142a;
+  --space-lift:    #1a1a35;
+  --space-mid:     #222245;
+
+  --orchid:        #9b7ec8;
+  --orchid-hi:     #c4a0f0;
+  --orchid-glow:   #e0ccff;
+  --violet:        #6a4d96;
+  --violet-dim:    #3e2d6e;
+
+  --confed-blue:   #4a78a8;
+  --confed-hi:     #88bbdf;
+  --confed-glow:   #b8daf5;
+
+  --matte-grey:    #4a4a6a;
+  --matte-mid:     #302e50;
+  --matte-dim:     #242240;
+
+  --text-main:     #e0d8f5;
+  --text-bright:   #f5f0ff;
+  --text-dim:      #8a82a8;
+  --text-faint:    #4e4870;
+
+  --accent-gold:   #c8a84a;
+  --green-live:    #5abf7a;
+  --amber-dev:     #d4954a;
+  --blue-done:     #6a9fca;
+  --red-pause:     #c05060;
+
+  --sel-bg:        linear-gradient(90deg,rgba(123,94,167,.25),rgba(74,53,112,.1));
+  --sel-border:    var(--orchid);
+
+  --row-alt:       rgba(123,94,167,0.03);
+
+  --orb: 'Exo 2', sans-serif;
+  --mono: 'Share Tech Mono', monospace;
+  --raj: 'Rajdhani', sans-serif;
+}
+
+html,body{height:100%;background:var(--space-void);color:var(--text-main);font-family:var(--mono);font-size:12px;overflow:hidden;user-select:none}
+
+/* ── STARFIELD ── */
+#sf{position:fixed;inset:0;z-index:0}
+
+/* ── DESKTOP ── */
+.dt{position:fixed;inset:0;z-index:1;display:flex;align-items:center;justify-content:center;padding:18px}
+
+/* ── WINDOW ── */
+.wn{
+  width:100%;max-width:1120px;height:100%;max-height:730px;
+  display:flex;flex-direction:column;
+  border-radius:2px;
+  border-top:1px solid var(--orchid-hi);
+  border-left:1px solid var(--violet);
+  border-right:1px solid var(--violet);
+  border-bottom:1px solid var(--orchid);
+  box-shadow:
+    0 0 0 1px rgba(0,0,0,.9),
+    0 0 60px rgba(123,94,167,.12),
+    0 0 120px rgba(74,53,112,.08),
+    0 16px 80px rgba(0,0,10,.95),
+    inset 0 1px 0 rgba(201,168,255,.06);
+  overflow:hidden;
+  background:var(--space-panel);
+}
+
+/* ── TITLE BAR ── */
+.titlebar{
+  display:flex;align-items:center;gap:10px;
+  padding:6px 10px;
+  background:linear-gradient(180deg,#1e1a38 0%,#13102a 60%,#0f0d22 100%);
+  border-bottom:1px solid var(--violet-dim);
+  flex-shrink:0;min-height:32px;
+  position:relative;
+}
+.titlebar::after{
+  content:'';position:absolute;bottom:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--orchid),transparent);
+  opacity:.4;
+}
+.win-btns{display:flex;gap:5px;align-items:center}
+.wb{width:12px;height:12px;border-radius:50%;cursor:pointer;border:1px solid rgba(0,0,0,.5);transition:filter .1s}
+.wb:hover{filter:brightness(1.4)}
+.wb.cl{background:radial-gradient(circle at 40% 35%,#e06070,#a03040)}
+.wb.mn{background:radial-gradient(circle at 40% 35%,#7090d0,#3060a0)}
+.wb.mx{background:radial-gradient(circle at 40% 35%,#7abf8a,#3a8050)}
+.wico{font-size:15px;filter:drop-shadow(0 0 6px var(--orchid))}
+.wtitle{
+  font-family:var(--orb);font-size:12px;font-weight:900;
+  color:var(--orchid-glow);
+  text-shadow:0 0 12px rgba(201,168,255,.4),0 0 30px rgba(123,94,167,.3);
+  letter-spacing:1.5px;flex:1;
+}
+.wpath{
+  font-family:var(--mono);font-size:10px;color:var(--text-dim);
+  background:rgba(0,0,0,.3);padding:1px 8px;border-radius:1px;
+  border:1px solid rgba(123,94,167,.2);
+}
+.wck{
+  font-family:var(--orb);font-size:11px;font-weight:700;
+  color:var(--confed-glow);
+  text-shadow:0 0 8px rgba(157,200,239,.5);
+  background:rgba(0,0,0,.3);padding:2px 8px;border-radius:1px;
+  border:1px solid rgba(106,159,202,.2);
+  letter-spacing:.5px;
+}
+
+/* ── MENU BAR ── */
+.mb{
+  display:flex;align-items:center;
+  background:linear-gradient(180deg,var(--space-surface),var(--space-panel));
+  border-bottom:1px solid var(--matte-dim);
+  flex-shrink:0;padding:0 6px;
+  gap:2px;
+}
+.mb-item{
+  padding:3px 12px;cursor:pointer;
+  color:var(--text-dim);
+  font-family:var(--raj);font-size:11px;font-weight:500;
+  letter-spacing:.5px;
+  border-radius:1px;transition:all .1s;
+  border-bottom:2px solid transparent;
+}
+.mb-item:hover{color:var(--text-main);background:rgba(123,94,167,.08)}
+.mb-item.ac{color:var(--orchid-hi);border-bottom-color:var(--orchid)}
+.mb-item u{text-decoration:none;border-bottom:1px solid var(--text-dim)}
+.mb-item.ac u{border-bottom-color:var(--orchid-hi)}
+.mb-sp{flex:1}
+.mb-badge{
+  font-family:var(--orb);font-size:9px;color:var(--confed-hi);
+  letter-spacing:.8px;padding:2px 8px;
+  border:1px solid rgba(106,159,202,.25);
+  border-radius:1px;background:rgba(58,95,138,.08);
+}
+
+/* ── TOOLBAR ── */
+.tl{
+  display:flex;align-items:center;gap:3px;
+  padding:4px 8px;
+  background:var(--space-surface);
+  border-bottom:1px solid var(--matte-dim);
+  flex-shrink:0;
+}
+.tlbtn{
+  padding:3px 12px;
+  background:linear-gradient(180deg,var(--space-lift),var(--space-mid));
+  border:1px solid var(--matte-grey);
+  border-radius:1px;
+  color:var(--text-dim);
+  font-family:var(--raj);font-size:10px;font-weight:500;
+  cursor:pointer;transition:all .12s;letter-spacing:.3px;
+}
+.tlbtn:hover{border-color:var(--orchid);color:var(--orchid-hi);background:linear-gradient(180deg,var(--violet-dim),var(--space-mid))}
+.tlbtn.pr{border-color:var(--orchid);color:var(--orchid-hi)}
+.tlsep{width:1px;height:18px;background:var(--matte-dim);margin:0 2px}
+.tladdr{
+  flex:1;background:rgba(0,0,0,.35);
+  border:1px solid var(--matte-dim);
+  border-radius:1px;padding:3px 10px;
+  font-size:10px;color:var(--confed-hi);
+  font-family:var(--mono);
+  letter-spacing:.5px;
+}
+.tladdr:focus{outline:none;border-color:var(--orchid)}
+
+/* ── PANELS ── */
+.panels{display:flex;flex:1;overflow:hidden;min-height:0}
+.panel{display:flex;flex-direction:column;overflow:hidden;background:var(--space-panel)}
+.panel.lf{width:215px;flex-shrink:0;border-right:1px solid var(--violet-dim)}
+.panel.rg{flex:1}
+
+/* Panel header */
+.phdr{
+  display:flex;align-items:center;gap:6px;padding:4px 10px;
+  background:linear-gradient(180deg,var(--space-surface),var(--space-panel));
+  border-bottom:1px solid var(--matte-dim);flex-shrink:0;
+}
+.phdr .drv{
+  font-family:var(--orb);font-size:9px;color:var(--orchid);
+  background:rgba(123,94,167,.12);padding:1px 6px;border-radius:1px;
+  border:1px solid rgba(123,94,167,.25);letter-spacing:1px;
+}
+.phdr .pth{font-family:var(--mono);font-size:10px;color:var(--confed-hi);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* Column headers */
+.colhdr{
+  display:grid;padding:3px 10px;
+  background:linear-gradient(180deg,var(--matte-dim),var(--space-panel));
+  border-bottom:1px solid var(--matte-dim);
+  font-family:var(--raj);font-size:10px;color:var(--text-dim);
+  flex-shrink:0;letter-spacing:.5px;font-weight:600;text-transform:uppercase;
+}
+.lf .colhdr{grid-template-columns:1fr}
+.rg .colhdr{grid-template-columns:22px 2fr 1fr 52px 72px;gap:6px}
+.colhdr span{padding:1px 0}
+
+/* Filelist */
+.fl{flex:1;overflow-y:auto;overflow-x:hidden}
+.fl::-webkit-scrollbar{width:8px}
+.fl::-webkit-scrollbar-track{background:rgba(0,0,0,.2)}
+.fl::-webkit-scrollbar-thumb{
+  background:linear-gradient(180deg,var(--violet-dim),var(--matte-dim));
+  border-radius:1px;border:1px solid rgba(123,94,167,.2);
+}
+.fl::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,var(--violet),var(--matte-mid))}
+
+/* Tree items */
+.ti{
+  display:flex;align-items:center;padding:5px 10px;cursor:pointer;gap:7px;
+  white-space:nowrap;transition:all .1s;
+  font-family:var(--raj);font-size:11px;font-weight:500;
+  letter-spacing:.3px;
+  border-left:2px solid transparent;
+}
+.ti:nth-child(even){background:var(--row-alt)}
+.ti:hover{background:rgba(123,94,167,.08);border-left-color:rgba(123,94,167,.3)}
+.ti.sel{
+  background:linear-gradient(90deg,rgba(123,94,167,.2),rgba(74,53,112,.05));
+  border-left:2px solid var(--orchid);
+  color:var(--text-bright);
+}
+.ti .tic{font-size:13px;flex-shrink:0;filter:drop-shadow(0 0 4px rgba(123,94,167,.4))}
+.ti .tnm{color:var(--accent-gold);overflow:hidden;text-overflow:ellipsis;flex:1;font-weight:600}
+.ti.sel .tnm{color:var(--orchid-glow)}
+.ti .tar{color:var(--text-faint);font-size:9px;transition:color .1s}
+.ti.sel .tar{color:var(--orchid)}
+.ti:hover .tar{color:var(--orchid-hi)}
+
+/* File rows */
+.fr{
+  display:grid;grid-template-columns:22px 2fr 1fr 52px 72px;gap:6px;
+  padding:4px 10px;cursor:pointer;align-items:center;
+  transition:all .1s;
+  font-family:var(--raj);font-size:11px;
+  border-bottom:1px solid rgba(123,94,167,.03);
+  border-left:2px solid transparent;
+}
+.fr:nth-child(even){background:var(--row-alt)}
+.fr:hover{background:rgba(123,94,167,.07);border-left-color:rgba(123,94,167,.25)}
+.fr.sel{
+  background:linear-gradient(90deg,rgba(123,94,167,.18),rgba(74,53,112,.04));
+  border-left:2px solid var(--orchid);
+}
+.fr .fic{font-size:13px;filter:drop-shadow(0 0 3px rgba(123,94,167,.3))}
+.fr .fnm{color:var(--text-bright);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+.fr .ftp{color:var(--text-dim);font-size:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fr .fyr{color:var(--text-dim);font-size:10px;font-family:var(--mono)}
+.fr .fst{font-size:10px;text-align:right;font-weight:700;font-family:var(--mono);letter-spacing:.5px}
+.fr.sel .fnm{color:#fff;text-shadow:0 0 8px rgba(201,168,255,.3)}
+.fr.sel .ftp,.fr.sel .fyr{color:rgba(201,168,255,.5)}
+
+/* Preview */
+.pv{
+  border-top:1px solid var(--violet-dim);
+  padding:8px 12px;
+  background:linear-gradient(180deg,var(--space-deep),var(--space-void));
+  flex-shrink:0;min-height:96px;max-height:96px;
+  position:relative;
+}
+.pv::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--orchid),transparent);
+  opacity:.3;
+}
+.pv .pvt{
+  font-family:var(--orb);font-size:13px;font-weight:900;
+  color:var(--orchid-hi);margin-bottom:3px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  text-shadow:0 0 10px rgba(160,127,212,.4);
+  letter-spacing:.5px;
+}
+.pv .pvm{font-family:var(--raj);font-size:10px;color:var(--text-dim);margin-bottom:3px;font-weight:500}
+.pv .pvd{font-family:var(--raj);font-size:11px;color:var(--text-main);line-height:1.5;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.pv a.pvl{
+  display:inline-block;margin-top:4px;
+  color:var(--orchid-hi);text-decoration:none;
+  font-family:var(--raj);font-size:10px;font-weight:600;
+  background:rgba(123,94,167,.1);
+  border:1px solid rgba(123,94,167,.4);
+  padding:2px 12px;border-radius:1px;
+  transition:all .15s;letter-spacing:.5px;
+}
+.pv a.pvl:hover{background:var(--orchid);color:#fff;box-shadow:0 0 12px rgba(123,94,167,.4)}
+.tg{
+  display:inline-block;
+  background:rgba(106,159,202,.08);border:1px solid rgba(106,159,202,.2);
+  color:var(--confed-hi);font-size:9px;padding:0 5px;border-radius:1px;
+  margin-right:3px;font-family:var(--mono);letter-spacing:.3px;
+}
+
+/* Info bar */
+.ib{
+  display:flex;align-items:center;gap:12px;padding:2px 10px;
+  background:var(--space-deep);
+  border-top:1px solid var(--matte-dim);
+  font-family:var(--raj);font-size:10px;color:var(--text-dim);
+  flex-shrink:0;font-weight:500;
+}
+.ib .hl{color:var(--accent-gold)}
+.ib .sp{color:var(--matte-mid)}
+
+/* ── MINI PLAYER ── */
+.mplayer{
+  display:flex;align-items:stretch;
+  background:linear-gradient(180deg,var(--space-deep),var(--space-void));
+  border-top:1px solid var(--violet-dim);
+  flex-shrink:0;height:44px;overflow:hidden;
+  position:relative;
+}
+.mplayer::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--orchid-hi),transparent);
+  opacity:.25;
+}
+.mptog{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:1px;padding:0 12px;cursor:pointer;
+  border-right:1px solid var(--matte-dim);transition:all .15s;flex-shrink:0;
+}
+.mptog:hover{background:rgba(123,94,167,.08)}
+.mptog.act{background:rgba(123,94,167,.12);border-bottom:2px solid var(--orchid)}
+.mptog .mpico{font-size:12px;line-height:1}
+.mptog .mplbl{font-family:var(--orb);font-size:8px;color:var(--text-faint);letter-spacing:.8px;margin-top:1px}
+.mptog.act .mplbl{color:var(--orchid-hi)}
+.mpembed{flex:1;overflow:hidden;position:relative}
+.mpembed iframe{width:100%;height:100%;border:none;display:block}
+.mpinfo{
+  display:flex;flex-direction:column;justify-content:center;
+  padding:0 12px;border-left:1px solid var(--matte-dim);
+  min-width:150px;max-width:200px;flex-shrink:0;
+}
+.mpinfo .mptit{font-family:var(--raj);font-size:10px;color:var(--text-bright);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mpinfo .mpsub{font-family:var(--raj);font-size:9px;color:var(--text-dim);margin-top:1px}
+.mpext{display:flex;align-items:center;padding:0 10px;border-left:1px solid var(--matte-dim);flex-shrink:0}
+.mpext a{
+  font-family:var(--raj);font-size:9px;font-weight:600;
+  color:var(--text-dim);text-decoration:none;
+  padding:2px 8px;border:1px solid var(--matte-grey);border-radius:1px;
+  transition:all .12s;letter-spacing:.5px;white-space:nowrap;
+}
+.mpext a:hover{color:var(--orchid-hi);border-color:var(--orchid)}
+
+/* ── STATUS BAR ── */
+.sb{
+  display:flex;align-items:center;gap:10px;padding:2px 10px;
+  background:var(--space-void);
+  border-top:1px solid rgba(123,94,167,.1);
+  font-family:var(--raj);font-size:10px;color:var(--text-dim);
+  flex-shrink:0;font-weight:500;letter-spacing:.3px;
+}
+.sb .ok{color:var(--green-live);text-shadow:0 0 6px rgba(90,191,122,.3)}
+.sb .sp{color:var(--matte-dim)}
+.sb .lk{color:var(--confed-hi)}
+.sb .confed-sig{
+  font-family:var(--orb);font-size:9px;color:var(--orchid);
+  letter-spacing:1.5px;opacity:.7;
+}
+</style>
+</head>
+<body>
+<canvas id="sf"></canvas>
+<div class="dt"><div class="wn">
+
+<!-- TITLEBAR -->
+<div class="titlebar">
+  <div class="win-btns">
+    <div class="wb cl"></div>
+    <div class="wb mn"></div>
+    <div class="wb mx"></div>
+  </div>
+  <span class="wico">🦇</span>
+  <span class="wtitle">MURCIEGALO · DEEP MEMORY</span>
+  <span class="wpath" id="titlePath">C:\CONFED\E-COMMERCE\</span>
+  <span class="wck" id="clock">00:00:00</span>
+</div>
+
+<!-- MENU BAR -->
+<div class="mb">
+  <span class="mb-item"><u>A</u>rchivo</span>
+  <span class="mb-item"><u>V</u>er</span>
+  <span class="mb-item"><u>O</u>rdenar</span>
+  <span class="mb-item ac"><u>P</u>royectos</span>
+  <span class="mb-item"><u>H</u>erramientas</span>
+  <span class="mb-sp"></span>
+  <span class="mb-badge">CONFED · VIÑA DEL MAR · 2026</span>
+</div>
+
+<!-- TOOLBAR -->
+<div class="tl">
+  <button class="tlbtn">↩ Atrás</button>
+  <button class="tlbtn">⟳ Sync</button>
+  <div class="tlsep"></div>
+  <button class="tlbtn pr" onclick="openSelected()">↗ Abrir URL</button>
+  <div class="tlsep"></div>
+  <div class="tladdr" id="addrBar">C:\CONFED\E-COMMERCE\</div>
+</div>
+
+<!-- PANELS -->
+<div class="panels">
+
+  <!-- LEFT -->
+  <div class="panel lf">
+    <div class="phdr">
+      <span class="drv">C:</span>
+      <span class="pth">CONFED ARCHIVES\</span>
+    </div>
+    <div class="colhdr"><span>Sector</span></div>
+    <div class="fl" id="tree">
+      <div class="ti sel" data-cat="todo" onclick="selectCat(this,'todo')"><span class="tic">✦</span><span class="tnm">TODO — ARCHIVOS</span><span class="tar">▶</span></div>
+      <div class="ti" data-cat="ecommerce" onclick="selectCat(this,'ecommerce')"><span class="tic">🛒</span><span class="tnm">E-COMMERCE</span><span class="tar">▶</span></div>
+      <div class="ti" data-cat="directorios" onclick="selectCat(this,'directorios')"><span class="tic">🗺</span><span class="tnm">DIRECTORIOS</span><span class="tar">▶</span></div>
+      <div class="ti" data-cat="tools" onclick="selectCat(this,'tools')"><span class="tic">⚙</span><span class="tnm">WEB_TOOLS</span><span class="tar">▶</span></div>
+      <div class="ti" data-cat="landing" onclick="selectCat(this,'landing')"><span class="tic">📄</span><span class="tnm">LANDINGS</span><span class="tar">▶</span></div>
+      <div class="ti" data-cat="gastronomia" onclick="selectCat(this,'gastronomia')"><span class="tic">🍽</span><span class="tnm">GASTRONOMIA</span><span class="tar">▶</span></div>
+      <div class="ti" data-cat="portfolio" onclick="selectCat(this,'portfolio')"><span class="tic">🖼</span><span class="tnm">PORTFOLIO_CV</span><span class="tar">▶</span></div>
+      <div class="ti" data-cat="musica" onclick="selectCat(this,'musica')"><span class="tic">🎵</span><span class="tnm">MUSICA</span><span class="tar">▶</span></div>
+      <div class="ti" data-cat="branding" onclick="selectCat(this,'branding')"><span class="tic">✦</span><span class="tnm">BRANDING</span><span class="tar">▶</span></div>
+    </div>
+    <div class="ib">
+      <span>9 sectores</span><span class="sp">│</span>
+      <span class="hl" id="totalCount">—</span>
+    </div>
+  </div>
+
+  <!-- RIGHT -->
+  <div class="panel rg">
+    <div class="phdr">
+      <span class="drv">C:</span>
+      <span class="pth" id="rightPath">CONFED\E-COMMERCE\</span>
+    </div>
+    <div class="colhdr">
+      <span></span><span>Designación</span><span>Clase</span><span>Año</span><span style="text-align:right">Estado</span>
+    </div>
+    <div class="fl" id="filelist"></div>
+    <div class="pv" id="preview">
+      <div class="pvt">── SELECCIONA UN ARCHIVO ──</div>
+      <div class="pvm">↑↓ navegar &nbsp;·&nbsp; Enter / doble-click abrir</div>
+      <div class="pvd" style="color:var(--text-dim)">Selecciona cualquier entrada para ver descripción y enlace.</div>
+    </div>
+    <div class="ib">
+      <span id="fileCount">—</span><span class="sp">│</span>
+      <span class="hl" id="selInfo">ninguno seleccionado</span>
+    </div>
+  </div>
+
+</div><!-- /panels -->
+
+<!-- MINI PLAYER -->
+<div class="mplayer">
+  <div class="mptog act" id="btn-mc" onclick="switchPlatform('mc')">
+    <span class="mpico">🎛</span>
+    <span class="mplbl">MIXCLOUD</span>
+  </div>
+  <div class="mptog" id="btn-sc" onclick="switchPlatform('sc')">
+    <span class="mpico">🔊</span>
+    <span class="mplbl">SOUNDCLOUD</span>
+  </div>
+  <div class="mpembed" id="mpembed"></div>
+  <div class="mpinfo">
+    <div class="mptit" id="mptit">Tinysession — Valparaíso</div>
+    <div class="mpsub" id="mpsub">Mixcloud · Murciegalo Series</div>
+  </div>
+  <div class="mpext">
+    <a href="https://www.mixcloud.com/Murciegalo_Series/murciegalo-tinysession/" target="_blank" id="mplink">↗ Abrir</a>
+  </div>
+</div>
+
+<!-- STATUS BAR -->
+<div class="sb">
+  <span class="ok">◉ ONLINE</span>
+  <span class="sp">│</span>
+  <span>MURCIEGALO.LTDA © 2026</span>
+  <span class="sp">│</span>
+  <span>Viña del Mar · Chile</span>
+  <span class="sp">│</span>
+  <span class="lk">github.com/murciegalo1986</span>
+  <span class="sp" style="margin-left:auto">│</span>
+  <span class="confed-sig">TERRAN CONFEDERATION</span>
+  <span class="sp">│</span>
+  <span id="statusSel">—</span>
+</div>
+
+</div></div>
+
+<script>
+/* ── STARFIELD Deep Space ── */
+(function(){
+  const cv=document.getElementById('sf'),cx=cv.getContext('2d');
+  let W,H,stars=[],nebulas=[];
+  function rsz(){W=cv.width=window.innerWidth;H=cv.height=window.innerHeight;}
+  function mkStar(){
+    const t=Math.random();
+    return{
+      x:Math.random()*W,y:Math.random()*H,
+      r:Math.random()*1.6+0.15,
+      a:Math.random()*.8+.15,
+      sp:Math.random()*.0025+.0008,
+      ph:Math.random()*Math.PI*2,
+      // orchid/violet/blue tinted stars
+      hue: t<.5?270+Math.random()*30 : t<.75?220+Math.random()*30 : 0,
+      sat: t<.75?Math.random()*40+20:0,
+    };
+  }
+  function mkNebula(){
+    return{
+      x:Math.random()*W,y:Math.random()*H,
+      rx:W*(0.15+Math.random()*.25),
+      ry:H*(0.1+Math.random()*.2),
+      hue:270+Math.random()*40,
+      a:0.015+Math.random()*.025,
+    };
+  }
+  function init(){
+    rsz();
+    stars=Array.from({length:320},mkStar);
+    nebulas=Array.from({length:4},mkNebula);
+  }
+  function draw(t){
+    cx.clearRect(0,0,W,H);
+    // void background
+    const bg=cx.createRadialGradient(W*.5,H*.4,0,W*.5,H*.5,Math.max(W,H)*.8);
+    bg.addColorStop(0,'#0e0c1e');bg.addColorStop(.5,'#080612');bg.addColorStop(1,'#03020a');
+    cx.fillStyle=bg;cx.fillRect(0,0,W,H);
+    // nebulas
+    nebulas.forEach(n=>{
+      cx.save();cx.translate(n.x,n.y);cx.scale(1,n.ry/n.rx);
+      const g=cx.createRadialGradient(0,0,0,0,0,n.rx);
+      g.addColorStop(0,`hsla(${n.hue},60%,40%,${n.a})`);
+      g.addColorStop(.5,`hsla(${n.hue},50%,30%,${n.a*.4})`);
+      g.addColorStop(1,'rgba(0,0,0,0)');
+      cx.fillStyle=g;cx.beginPath();cx.arc(0,0,n.rx,0,Math.PI*2);cx.fill();
+      cx.restore();
+    });
+    // stars
+    stars.forEach(s=>{
+      const tw=.25+.75*(.5+.5*Math.sin(t*s.sp*60+s.ph));
+      const col=s.sat>0?`hsla(${s.hue},${s.sat}%,85%,1)`:'#dde8ff';
+      cx.beginPath();cx.arc(s.x,s.y,s.r,0,Math.PI*2);
+      cx.fillStyle=col;cx.globalAlpha=tw*s.a;cx.fill();
+      if(s.r>1.0&&tw>.6){
+        const g=cx.createRadialGradient(s.x,s.y,0,s.x,s.y,s.r*4);
+        g.addColorStop(0,s.sat>0?`hsla(${s.hue},60%,80%,.15)`:'rgba(200,180,255,.1)');
+        g.addColorStop(1,'rgba(0,0,0,0)');
+        cx.beginPath();cx.arc(s.x,s.y,s.r*4,0,Math.PI*2);
+        cx.fillStyle=g;cx.globalAlpha=tw*.3;cx.fill();
+      }
+    });
+    cx.globalAlpha=1;requestAnimationFrame(draw);
+  }
+  window.addEventListener('resize',init);init();requestAnimationFrame(draw);
+})();
+
+/* ── DATA ── */
+const DATA={
+  ecommerce:[
+    {name:'Ars Naturalis Studio',icon:'🎨',tipo:'E-Commerce',año:2023,estado:'LIVE',desc:'Fine art prints y apparel de autor. Estrategia conversión 3 olas. Meta Ads + CAPI, Shopify, Judge.me, Klaviyo, Make.com.',url:'https://arsnaturalis.com',tags:['Shopify','Meta Ads','CAPI','Klaviyo']},
+  ],
+  directorios:[
+    {name:'Guía Dispensarios',icon:'🌿',tipo:'Directorio',año:2024,estado:'LIVE',desc:'Directorio interactivo dispensarios cannabis medicinal. 38 locales reales, Leaflet + OpenStreetMap, estética museo/curaduría.',url:'https://dispensarios.lovable.app',tags:['Leaflet.js','Lovable','Scraping']},
+    {name:'TERRAE',icon:'🏔',tipo:'Directorio',año:2025,estado:'DEV',desc:'Directorio de naturaleza para Chile — parques nacionales, playas, quebradas, senderos urbanos. Modelo advertising embebido.',url:'#',tags:['Directorio','Naturaleza','Lovable']},
+  ],
+  tools:[
+    {name:'FungiPharma Tool',icon:'🍄',tipo:'Widget',año:2024,estado:'LIVE',desc:'Recomendador hongos medicinales en 4 versiones — guía interactiva a widget embebible Shopify con integración de carrito.',url:'https://botiquinfungipharma.lovable.app',tags:['Shopify Widget','Cart API','JS']},
+    {name:'Orientador Vocacional',icon:'🎓',tipo:'Web Tool',año:2025,estado:'LIVE',desc:'Orientación vocacional para jóvenes chilenos. USACH, PUC, INACAP, DUOC UC y más. LIGHT + DARK con IA Claude.',url:'https://murciegalo1986.github.io/guiavocacional',tags:['Client-side JS','Claude API','GitHub Pages']},
+    {name:'Fondos Concursables',icon:'💰',tipo:'Web Tool',año:2025,estado:'LIVE',desc:'Orientador fondos concursables. CORFO, FONDART, ANID y más — 100% client-side, sin backend.',url:'https://murciegalo1986.github.io/fondos',tags:['Client-side JS','Base de datos','GitHub Pages']},
+  ],
+  landing:[
+    {name:'Fitocann',icon:'🌱',tipo:'Landing Page',año:2024,estado:'LIVE',desc:'Sitio web consultora regulación cannábica en Chile. HTML estático, diseño profesional, dominio propio.',url:'https://fitocann.cl',tags:['HTML/CSS','GitHub Pages','Branding']},
+    {name:'#UnMatch Para Gago',icon:'❤️',tipo:'Campaña',año:2024,estado:'LIVE',desc:'Campaña web búsqueda donante médula ósea — el match genético que salva una vida.',url:'https://unmatchparagago.cl',tags:['Campaña','Web','Salud']},
+  ],
+  gastronomia:[
+    {name:'Barra Central',icon:'🍺',tipo:'Sitio Web',año:2025,estado:'LIVE',desc:'Sitio multi-página: index, carta digital y paquete cumpleaños. Halftone wave hero, Bebas Neue + Inter. Reñaca. DJ residente miércoles.',url:'https://murciegalo1986.github.io/barra',tags:['HTML/CSS','GitHub Pages','Branding']},
+    {name:'Madonna — Carta',icon:'🍕',tipo:'Menú Digital',año:2025,estado:'DEV',desc:'Carta digital para pizzería Madonna. En desarrollo.',url:'#',tags:['HTML/CSS','Gastronomía']},
+  ],
+  portfolio:[
+    {name:'Portafolio Diseño Gráfico',icon:'🖼',tipo:'Portafolio',año:2024,estado:'LIVE',desc:'Portafolio identidades, branding, piezas editoriales. Google Drive API, 84 imágenes.',url:'https://murciegalo1986.github.io/io',tags:['Diseño Gráfico','Branding','GitHub Pages']},
+    {name:'Currículum Vitae',icon:'📄',tipo:'CV Digital',año:2024,estado:'LIVE',desc:'CV digital interactivo — 20+ años en diseño web, desarrollo y consultoría digital en Chile y Latinoamérica.',url:'https://murciegalo1986.github.io/cv',tags:['CV Digital','HTML/CSS','GitHub Pages']},
+  ],
+  musica:[
+    {name:'EPK 2025 — Murciegalo',icon:'🦇',tipo:'DJ / EPK Web',año:2025,estado:'LIVE',desc:'Press kit completo. Vinyl-only DJ desde 2005. Deep House, Microhouse, Ambient y Experimental. Bookings abiertos.',url:'https://murciegalo1986.github.io/dj/',tags:['Vinyl Only','EPK','GitHub Pages']},
+    {name:'Mixcloud — Murciegalo Series',icon:'🎛',tipo:'DJ Sets',año:2005,estado:'ACTIVO',desc:'Series de sets de formato largo. Vinyl Only · Deep House · Microhouse · Ambient. Archivo completo desde 2005.',url:'https://www.mixcloud.com/Murciegalo_Series/',tags:['Mixcloud','Deep House','Vinyl Only']},
+    {name:'SoundCloud — Sanasana Club',icon:'🔊',tipo:'Audio',año:2020,estado:'ACTIVO',desc:'Tracks y producciones. Exploraciones analógicas y electrónicas desde Viña del Mar.',url:'https://soundcloud.com/sanasanaclub',tags:['SoundCloud','Sanasana.Club','Ambient']},
+    {name:'Bandcamp — Sanasana Club',icon:'💿',tipo:'Releases / LPs',año:2020,estado:'ACTIVO',desc:'King and Queen · Witch Memos · Fancy Underground Forever · Aguamusica. Producciones analógicas disponibles.',url:'https://sanasanaclub.bandcamp.com',tags:['Bandcamp','LP','Sanasana.Club']},
+    {name:'Instagram — @murciegalo_life',icon:'📷',tipo:'Social',año:2020,estado:'ACTIVO',desc:'Vida en el club, sets en vivo, vinilo y proyectos creativos. Fotografía escena underground de Viña del Mar.',url:'https://instagram.com/murciegalo_life',tags:['Instagram','Social','Club Life']},
+    {name:'YouTube — Sanasana Club',icon:'▶',tipo:'Video',año:2020,estado:'ACTIVO',desc:'Videos de sets, performances y contenido audiovisual del universo Sanasana Club.',url:'https://youtube.com/sanasanaclub',tags:['YouTube','Video','Live']},
+  ],
+  branding:[
+    {name:'Casa Orueta',icon:'🍷',tipo:'Identidad',año:2024,estado:'ENTREGADO',desc:'Vino natural chileno. Linocut/litografía. 4 etiquetas × 4 colorways: cobalt blue, golden yellow, forest green, burnt orange. Versión Reserva gold foil.',url:'#',tags:['Identidad','Etiquetas','Linocut']},
+    {name:'Bardo Café',icon:'🐱',tipo:'Mascota + Deck',año:2024,estado:'ENTREGADO',desc:'Gato antropomórfico estilo Top Cat / Pink Panther. Burnt orange #CC5500. Pitch deck 3 pricing tiers.',url:'#',tags:['Mascota','Branding','PowerPoint']},
+    {name:'PranaMax / Prana Drops',icon:'💧',tipo:'Packaging',año:2024,estado:'ENTREGADO',desc:'Rediseño etiqueta aceite esencial triple-mint FungiPharma. ES Build Trial + DM Mono. INHALE — RESET — FLOW.',url:'#',tags:['Packaging','Label','FungiPharma']},
+  ],
+};
+
+const PATHS={
+  todo:'C:\\CONFED\\TODO\\',
+  ecommerce:'C:\\CONFED\\E-COMMERCE\\',directorios:'C:\\CONFED\\DIRECTORIOS\\',
+  tools:'C:\\CONFED\\WEB_TOOLS\\',landing:'C:\\CONFED\\LANDINGS\\',
+  gastronomia:'C:\\CONFED\\GASTRONOMIA\\',portfolio:'C:\\CONFED\\PORTFOLIO_CV\\',
+  musica:'C:\\CONFED\\MUSICA\\',branding:'C:\\CONFED\\BRANDING\\',
+};
+const SC={
+  'LIVE':'#5abf7a','DEV':'#d4954a','ENTREGADO':'#6a9fca',
+  'ACTIVO':'#5abf7a','CONCEPTO':'#554f6a','PENDIENTE':'#c8a84a','PAUSA':'#c05060',
+};
+
+// Flat list de todos los proyectos con su categoría
+const ALL=Object.entries(DATA).flatMap(([cat,items])=>items.map(p=>({...p,cat})));
+
+const total=ALL.length;
+document.getElementById('totalCount').textContent=total+' archivos';
+
+let cc='todo',sr=null,sp=null;
+
+function getItems(cat){
+  return cat==='todo' ? ALL : DATA[cat]||[];
+}
+
+function selectCat(el,cat){
+  document.querySelectorAll('.ti').forEach(i=>i.classList.remove('sel'));
+  el.classList.add('sel');cc=cat;
+  const p=PATHS[cat]||'';
+  document.getElementById('rightPath').textContent=p.replace('C:\\CONFED\\','CONFED\\');
+  document.getElementById('titlePath').textContent=p;
+  document.getElementById('addrBar').textContent=p;
+  renderFiles(cat);clearPreview();sr=null;sp=null;
+}
+
+function renderFiles(cat){
+  const list=document.getElementById('filelist');list.innerHTML='';
+  const items=getItems(cat);
+  const isTodo=cat==='todo';
+  items.forEach((p,i)=>{
+    const row=document.createElement('div');row.className='fr';row.dataset.idx=i;
+    const c=SC[p.estado]||'#554f6a';
+    const tipoDisplay=isTodo?`${p.tipo}<span style="color:var(--orchid);margin-left:4px;font-size:9px">[${(p.cat||'').toUpperCase()}]</span>`:p.tipo;
+    row.innerHTML=`<div class="fic">${p.icon}</div><div class="fnm">${p.name}</div><div class="ftp">${tipoDisplay}</div><div class="fyr">${p.año}</div><div class="fst" style="color:${c}">${p.estado}</div>`;
+    row.onclick=()=>selFile(row,p);row.ondblclick=()=>openP(p);
+    list.appendChild(row);
+  });
+  document.getElementById('fileCount').textContent=`${items.length} archivo${items.length!==1?'s':''}`;
+}
+
+function selFile(row,p){
+  document.querySelectorAll('.fr').forEach(r=>r.classList.remove('sel'));
+  row.classList.add('sel');sr=row;sp=p;
+  document.getElementById('selInfo').textContent=p.name;
+  document.getElementById('statusSel').textContent=`${p.tipo} · ${p.año}`;
+  updatePv(p);
+}
+
+function updatePv(p){
+  const c=SC[p.estado]||'#554f6a',hasUrl=p.url&&p.url!=='#';
+  const tags=(p.tags||[]).map(t=>`<span class="tg">${t}</span>`).join('');
+  document.getElementById('preview').innerHTML=`
+    <div class="pvt">${p.icon}&nbsp; ${p.name.toUpperCase()}</div>
+    <div class="pvm">${p.tipo} &nbsp;/&nbsp; ${p.año} &nbsp;/&nbsp; <span style="color:${c};font-weight:700">${p.estado}</span> &nbsp;&nbsp;${tags}</div>
+    <div class="pvd">${p.desc}</div>
+    ${hasUrl?`<a class="pvl" href="${p.url}" target="_blank">↗ ABRIR ARCHIVO</a>`:`<span style="color:var(--text-faint);font-size:10px;font-family:var(--raj)">[ ENLACE PENDIENTE ]</span>`}`;
+}
+
+function clearPreview(){
+  document.getElementById('preview').innerHTML=`<div class="pvt">── SELECCIONA UN ARCHIVO ──</div><div class="pvm">↑↓ navegar &nbsp;·&nbsp; Enter / doble-click abrir</div><div class="pvd" style="color:var(--text-dim)">Selecciona cualquier entrada para ver descripción y enlace.</div>`;
+  document.getElementById('selInfo').textContent='ninguno seleccionado';
+  document.getElementById('statusSel').textContent='—';
+}
+
+function openSelected(){if(sp)openP(sp);}
+function openP(p){if(p.url&&p.url!=='#')window.open(p.url,'_blank');}
+
+/* CLOCK */
+function tick(){const n=new Date();document.getElementById('clock').textContent=[n.getHours(),n.getMinutes(),n.getSeconds()].map(v=>String(v).padStart(2,'0')).join(':');}
+setInterval(tick,1000);tick();
+
+/* KEYBOARD */
+document.addEventListener('keydown',e=>{
+  const rows=document.querySelectorAll('.fr'),items=getItems(cc);
+  if(!rows.length)return;
+  if(e.key==='ArrowDown'){e.preventDefault();const idx=sr?parseInt(sr.dataset.idx):-1,nx=Math.min(idx+1,items.length-1);selFile(rows[nx],items[nx]);rows[nx].scrollIntoView({block:'nearest'});}
+  if(e.key==='ArrowUp'){e.preventDefault();const idx=sr?parseInt(sr.dataset.idx):1,pv=Math.max(idx-1,0);selFile(rows[pv],items[pv]);rows[pv].scrollIntoView({block:'nearest'});}
+  if(e.key==='Enter'&&sp)openP(sp);
+});
+
+/* MINI PLAYER */
+const PLATFORMS={
+  mc:{title:'Tinysession — Valparaíso',sub:'Mixcloud · Murciegalo Series',url:'https://www.mixcloud.com/Murciegalo_Series/murciegalo-tinysession/',
+    embed:`<iframe src="https://www.mixcloud.com/widget/iframe/?hide_cover=1&mini=1&autoplay=0&feed=%2FMurciegalo_Series%2Fmurciegalo-tinysession%2F" width="100%" height="44" frameborder="0"></iframe>`},
+  sc:{title:'Sanasana Club',sub:'SoundCloud · Ambient & Experimental',url:'https://soundcloud.com/sanasanaclub',
+    embed:`<iframe src="https://w.soundcloud.com/player/?url=https%3A//soundcloud.com/sanasanaclub&color=%237b5ea7&auto_play=false&hide_related=false&show_comments=false&show_user=true&show_reposts=false&show_teaser=false&visual=false" width="100%" height="44" frameborder="0" scrolling="no"></iframe>`},
+};
+
+function switchPlatform(p){
+  document.getElementById('btn-mc').classList.toggle('act',p==='mc');
+  document.getElementById('btn-sc').classList.toggle('act',p==='sc');
+  const pl=PLATFORMS[p];
+  document.getElementById('mpembed').innerHTML=pl.embed;
+  document.getElementById('mptit').textContent=pl.title;
+  document.getElementById('mpsub').textContent=pl.sub;
+  document.getElementById('mplink').href=pl.url;
+}
+switchPlatform('mc');
+
+// init en todo
+document.getElementById('rightPath').textContent='CONFED\\TODO\\';
+document.getElementById('titlePath').textContent='C:\\CONFED\\TODO\\';
+document.getElementById('addrBar').textContent='C:\\CONFED\\TODO\\';
+renderFiles('todo');
+</script>
+</body>
+</html>
